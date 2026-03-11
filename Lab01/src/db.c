@@ -27,7 +27,9 @@ node_mk_node(struct oo_node *node)
 void
 node_rm_node(struct oo_node *node)
 {
-  // TODO: Add your code here...
+  node->prev->next = node->next;
+  node->next->prev = node->prev;
+  node_mk_node(node);
 }
 
 // This is a helper function, feel free to keep it here or remove it if you do
@@ -47,7 +49,10 @@ _node_add(struct oo_node *left, struct oo_node *node)
 void
 node_add_tail(struct oo_node *head, struct oo_node *node)
 {
-  // TODO: Add your code here..
+  node->prev = head->prev;
+  head->prev->next = node;
+  node->next = head;
+  head->prev = node;
 }
 
 /**
@@ -56,7 +61,7 @@ node_add_tail(struct oo_node *head, struct oo_node *node)
 void
 node_add_head(struct oo_node *head, struct oo_node *node)
 {
-  // TODO: Add your code here..
+  _node_add(head, node);
 }
 
 /**
@@ -83,7 +88,8 @@ node_to_dbulong(struct oo_node *node)
 void
 db_add_record(struct db *db, struct oo_node *node)
 {
-  // TODO: Add your code here...
+  db->rcount += 1;
+  node_add_tail(&(db->head), node);
 }
 
 /**
@@ -142,5 +148,18 @@ join_str_db(struct db *db)
 int
 searching_seek_and_destroy(struct db *db, unsigned long value)
 {
-  // TODO: Add your code here....
+  struct oo_node *node = db->head.next;
+  int matches = 0;
+  while(node != &(db->head)) {
+    if (node_to_dbulong(node)->value == value) {
+      struct oo_node *next_node = node->next;
+      node_rm_node(node);
+      matches += 1;
+      node = next_node;
+    } else {
+      node = node->next;
+    }
+  }
+  db->rcount -= matches;
+  return matches;
 }
