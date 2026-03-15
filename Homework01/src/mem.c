@@ -21,8 +21,11 @@
 void *
 getmem(int nc, int ni)
 {
-  // TODO: Add your code here...
-  return 0;
+  if (nc % 4 == 0) {
+    return malloc(nc + 4 * ni);
+  } else {
+    return malloc(nc + 4 * ni + (4 - ni % 4));
+  }
 }
 
 /**
@@ -31,7 +34,7 @@ getmem(int nc, int ni)
 void
 freemem(void *mem)
 {
-  // TODO: Add your code here...
+  free(mem);
 }
 
 /**
@@ -40,8 +43,11 @@ freemem(void *mem)
 int
 getnc(void *mem)
 {
-  // TODO: Add your code here...
-  return -1;
+  int i = 0;
+  while (((char*) mem)[i] != '\0') {
+    i += 1;
+  }
+  return i + 1;
 }
 
 /**
