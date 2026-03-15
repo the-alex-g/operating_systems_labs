@@ -21,11 +21,17 @@
 void *
 getmem(int nc, int ni)
 {
-  if (nc % 4 == 0) {
-    return malloc(nc + 4 * ni);
-  } else {
-    return malloc(nc + 4 * ni + (4 - ni % 4));
+  int size = nc + sizeof(int) * (2 + ni);
+  if (nc % 4 != 0) {
+    size += 4 - nc % 4;
   }
+  int* mem = malloc(size);
+  mem[0] = nc;
+  mem[1] = ni;
+  if (nc > 0) {
+    ((char*) mem)[8] = '\0';
+  }
+  return (void*) mem;
 }
 
 /**
@@ -43,11 +49,7 @@ freemem(void *mem)
 int
 getnc(void *mem)
 {
-  int i = 0;
-  while (((char*) mem)[i] != '\0') {
-    i += 1;
-  }
-  return i + 1;
+  return ((int*) mem)[0];
 }
 
 /**
@@ -56,8 +58,7 @@ getnc(void *mem)
 int
 getni(void *mem)
 {
-  // TODO: Add your code here...
-  return -1;
+  return ((int*) mem)[1];
 }
 
 /**
@@ -66,8 +67,7 @@ getni(void *mem)
 char *
 getstr(void *mem)
 {
-  // TODO: Add your code here...
-  return 0;
+  return ((char*) mem) + 8;
 }
 
 /**
@@ -76,8 +76,12 @@ getstr(void *mem)
 int *
 getintptr(void *mem)
 {
-  // TODO: Add your code here...
-  return 0;
+  int numc = getnc(mem);
+  int offset = 2 + numc / 4;
+  if (numc % 4 != 0) {
+    offset += 1;
+  }
+  return ((int*) mem) + offset;
 }
 
 /**
@@ -86,8 +90,12 @@ getintptr(void *mem)
 int
 getint_at(void *mem, int idx, int *res)
 {
-  // TODO: Add your code here...
-  return -1;
+  int intc = getni(mem);
+  if (idx >= intc) {
+    return -1;
+  }
+  *res = getintptr(mem)[idx];
+  return 0;
 }
 
 /**
@@ -96,8 +104,12 @@ getint_at(void *mem, int idx, int *res)
 int
 setint_at(void *mem, int idx, int val)
 {
-  // TODO: Add your code here...
-  return -1;
+  int intc = getni(mem);
+  if (idx >= intc) {
+    return -1;
+  }
+  getintptr(mem)[idx] = val;
+  return 0;
 }
 
 /**
@@ -106,6 +118,11 @@ setint_at(void *mem, int idx, int val)
 size_t
 cpstr(void *mem, const char *str, size_t len)
 {
-  // TODO: Add your code here...
-  return 0;
+  int numc = getnc(mem);
+  if (len > numc) {
+    len = numc - 1;
+  }
+  memcpy(getstr(mem), str, len);
+  getstr(mem)[len] = '\0';
+  return len + 1;
 }
